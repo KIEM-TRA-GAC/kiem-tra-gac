@@ -7,7 +7,6 @@
 <title>HỆ THỐNG KIỂM TRA GÁC</title>
 
 <style>
-
 body{
     margin:0;
     font-family:Arial,Helvetica,sans-serif;
@@ -63,6 +62,7 @@ input,select{
     margin-bottom:10px;
     border:1px solid #cbd5e1;
     border-radius:6px;
+    box-sizing:border-box;
 }
 
 button{
@@ -133,417 +133,237 @@ th{
     font-weight:bold;
     color:#0f5132;
 }
-
 </style>
-
 </head>
 <body>
 
 <header>
-
-<h2>HỆ THỐNG KIỂM TRA GÁC</h2>
-
-<div id="dongHo"></div>
-
+    <h2>HỆ THỐNG KIỂM TRA GÁC</h2>
+    <div id="dongHo"></div>
 </header>
 
 <div class="container">
 
-<div class="tabs">
-
-<button class="tab-btn active"
-onclick="moTab('dangky',this)">
-Đăng ký
-</button>
-
-<button class="tab-btn"
-onclick="moTab('truyvet',this)">
-Theo dõi
-</button>
-
-</div>
-
-<!-- ĐĂNG KÝ -->
-
-<div id="dangky" class="card">
-
-<h3>Đăng ký kiểm tra</h3>
-
-<label>Thời gian kiểm tra</label>
-
-<input id="inspectionTime" readonly>
-
-<label>Thời gian kiểm tra</label>
-<input id="inspectionTime" readonly>
-
-<label>Vọng gác</label>
-<input id="post" readonly>
-
-<label>Mã xác thực</label>
-<input id="token" readonly>
-
-<label>Người kiểm tra</label>
-<input id="inspector">
-
-<label>Chức vụ</label>
-<input id="position">
-
-<label>Đơn vị</label>
-<input id="unit">
-
-<label>Kết quả</label>
-
-<select id="status">
-
-<option>Chấp hành nghiêm</option>
-<option>Có nhắc nhở</option>
-<option>Bất thường</option>
-
-</select>
-
-<label>Nhận xét</label>
-
-<input id="note">
-
-<button class="btn-save"
-onclick="luuDuLieu()">
-
-XÁC NHẬN
-
-</button>
-
-<div id="thongBao"></div>
-
-</div>
-
-<!-- TRUY VẾT -->
-
-<div id="truyvet"
-<label>Chọn vọng gác</label>
-
-<select id="locVongGac">
-
-<option value="ALL">
-Tất cả
-</option>
-
-<option value="SO_CHI_HUY">
-Sở chỉ huy
-</option>
-
-<option value="KHU_KY_THUAT">
-Khu kỹ thuật
-</option>
-
-<option value="CONG_PHU">
-Cổng phụ
-</option>
-
-<option value="TIEU_DOAN_1">
-Tiểu đoàn 1
-</option>
-
-<option value="TIEU_DOAN_2">
-Tiểu đoàn 2
-</option>
-
-</select>
-
-class="card"
-style="display:none">
-
-<div class="stat">
-
-<div class="box">
-
-<div>Tổng lượt</div>
-
-<div
-class="number"
-id="tongLuot">0</div>
-
-</div>
-
-<div class="box">
-
-<div>Đạt</div>
-
-<div
-class="number"
-id="tongDat">0</div>
-
-</div>
-
-<div class="box">
-
-<div>Cảnh báo</div>
-
-<div
-class="number"
-id="tongCanhBao">0</div>
-
-</div>
-
-</div>
-
-<br>
-
-<button
-class="btn-save"
-onclick="taiDanhSach()">
-
-TẢI LẠI DỮ LIỆU
-
-</button>
-
-<br><br>
-
-<div class="table-wrap">
-
-<table>
-
-<thead>
-
-<tr>
-
-<th>Thời gian kiểm tra</th>
-<th>Vọng gác</th>
-<th>Người kiểm tra</th>
-<th>Chức vụ</th>
-<th>Đơn vị</th>
-<th>Kết quả</th>
-<th>Nhận xét</th>
-
-</tr>
-
-</thead>
-
-<tbody id="ds"></tbody>
-
-</table>
-
-</div>
-
-</div>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="moTab('dangky',this)">Đăng ký</button>
+        <button class="tab-btn" onclick="moTab('truyvet',this)">Theo dõi</button>
+    </div>
+
+    <!-- ĐĂNG KÝ -->
+    <div id="dangky" class="card">
+        <h3>Đăng ký kiểm tra</h3>
+
+        <label>Thời gian kiểm tra</label>
+        <input id="inspectionTime" readonly>
+
+        <label>Vọng gác</label>
+        <input id="post" readonly>
+
+        <label>Mã xác thực</label>
+        <input id="token" readonly>
+
+        <label>Người kiểm tra</label>
+        <input id="inspector">
+
+        <label>Chức vụ</label>
+        <input id="position">
+
+        <label>Đơn vị</label>
+        <input id="unit">
+
+        <label>Kết quả</label>
+        <select id="status">
+            <option value="Chấp hành nghiêm">Chấp hành nghiêm</option>
+            <option value="Có nhắc nhở">Có nhắc nhở</option>
+            <option value="Bất thường">Bất thường</option>
+        </select>
+
+        <label>Nhận xét</label>
+        <input id="note">
+
+        <button class="btn-save" onclick="luuDuLieu()">XÁC NHẬN</button>
+
+        <div id="thongBao"></div>
+    </div>
+
+    <!-- TRUY VẾT / THEO DÕI -->
+    <div id="truyvet" class="card" style="display:none">
+        <label>Chọn vọng gác</label>
+        <select id="locVongGac" onchange="taiDanhSach()">
+            <option value="ALL">Tất cả</option>
+            <option value="SO_CHI_HUY">Sở chỉ huy</option>
+            <option value="KHU_KY_THUAT">Khu kỹ thuật</option>
+            <option value="CONG_PHU">Cổng phụ</option>
+            <option value="TIEU_DOAN_1">Tiểu đoàn 1</option>
+            <option value="TIEU_DOAN_2">Tiểu đoàn 2</option>
+        </select>
+
+        <div class="stat">
+            <div class="box">
+                <div>Tổng lượt</div>
+                <div class="number" id="tongLuot">0</div>
+            </div>
+            <div class="box">
+                <div>Đạt</div>
+                <div class="number" id="tongDat">0</div>
+            </div>
+            <div class="box">
+                <div>Cảnh báo</div>
+                <div class="number" id="tongCanhBao">0</div>
+            </div>
+        </div>
+
+        <br>
+
+        <button class="btn-save" onclick="taiDanhSach()">TẢI LẠI DỮ LIỆU</button>
+
+        <br><br>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Thời gian kiểm tra</th>
+                        <th>Vọng gác</th>
+                        <th>Người kiểm tra</th>
+                        <th>Chức vụ</th>
+                        <th>Đơn vị</th>
+                        <th>Kết quả</th>
+                        <th>Nhận xét</th>
+                    </tr>
+                </thead>
+                <tbody id="ds"></tbody>
+            </table>
+        </div>
+    </div>
 
 </div>
 
 <script>
-
 const API_URL =
 "https://script.google.com/macros/s/AKfycby3FtTDRUJRfNXgNhUi7uswlLdXf0immVLmlttascSkcf0G9IJG7-NCTrhylbjJ7J9PKw/exec";
 
 function capNhatDongHo(){
-
-document.getElementById("dongHo").innerHTML =
-new Date().toLocaleString("vi-VN");
-
+    document.getElementById("dongHo").innerHTML =
+        new Date().toLocaleString("vi-VN");
 }
-
-setInterval(capNhatDongHo,1000);
-
+setInterval(capNhatDongHo, 1000);
 capNhatDongHo();
 
 function capNhatThoiGianKiemTra(){
-
     const now = new Date();
-
-    document.getElementById(
-        "inspectionTime"
-    ).value =
-    now.toLocaleString("vi-VN");
-
+    document.getElementById("inspectionTime").value =
+        now.toLocaleString("vi-VN");
 }
-
 capNhatThoiGianKiemTra();
 
-function moTab(id,btn){
+function moTab(id, btn){
+    document.querySelectorAll(".tab-btn")
+        .forEach(x => x.classList.remove("active"));
+    btn.classList.add("active");
 
-document.querySelectorAll(".tab-btn")
-.forEach(x=>x.classList.remove("active"));
+    document.getElementById("dangky").style.display = "none";
+    document.getElementById("truyvet").style.display = "none";
+    document.getElementById(id).style.display = "block";
 
-btn.classList.add("active");
-
-document.getElementById("dangky")
-.style.display="none";
-
-document.getElementById("truyvet")
-.style.display="none";
-
-document.getElementById(id)
-.style.display="block";
-
-if(id==="truyvet"){
-    taiDanhSach();
+    if(id === "truyvet"){
+        taiDanhSach();
+    }
 }
 
-}
-
-const params =
-new URLSearchParams(location.search);
-
-const token =
-params.get("token");
+const params = new URLSearchParams(location.search);
+const token = params.get("token");
 
 if(token){
-
-    document.getElementById("token").value =
-    token;
-
-    const tach =
-    token.split("-");
-
+    document.getElementById("token").value = token;
+    const tach = token.split("-");
     if(tach.length > 0){
-
-        document.getElementById("post").value =
-        tach[0];
-
+        document.getElementById("post").value = tach[0].trim();
     }
-
 }
+
 async function luuDuLieu(){
+    const data = {
+        token: document.getElementById("token").value,
+        inspectionTime: document.getElementById("inspectionTime").value,
+        post: document.getElementById("post").value,
+        inspector: document.getElementById("inspector").value,
+        position: document.getElementById("position").value,
+        unit: document.getElementById("unit").value,
+        status: document.getElementById("status").value,
+        note: document.getElementById("note").value
+    };
 
-const data = {
+    const tb = document.getElementById("thongBao");
 
-token:
-document.getElementById("token").value,
+    try{
+        const res = await fetch(API_URL, {
+            method: "POST",
+            body: JSON.stringify(data)
+        });
 
-inspectionTime:
-document.getElementById("inspectionTime").value,
+        const kq = await res.json();
 
-post:
-document.getElementById("post").value,
-
-inspector:
-document.getElementById("inspector").value,
-
-position:
-document.getElementById("position").value,
-
-unit:
-document.getElementById("unit").value,
-
-status:
-document.getElementById("status").value,
-
-note:
-document.getElementById("note").value
-
-};
-const tb =
-document.getElementById("thongBao");
-
-try{
-
-const res =
-await fetch(API_URL,{
-
-method:"POST",
-
-body:JSON.stringify(data)
-
-});
-
-const kq =
-await res.json();
-
-if(kq.ok){
-
-tb.className="success";
-
-tb.innerHTML=
-"✅ Đã lưu thành công. Mã ghi: "
-+ kq.id;
-
-}else{
-
-tb.className="error";
-
-tb.innerHTML=
-"❌ "
-+ kq.thongBao;
-
-}
-
-}catch(err){
-
-tb.className="error";
-
-tb.innerHTML=
-"Lỗi kết nối hệ thống";
-
-}
-
+        if(kq.ok){
+            tb.className = "success";
+            tb.innerHTML = "✅ Đã lưu thành công. Mã ghi: " + kq.id;
+            document.getElementById("inspector").value = "";
+            document.getElementById("position").value = "";
+            document.getElementById("unit").value = "";
+            document.getElementById("note").value = "";
+            capNhatThoiGianKiemTra();
+        }else{
+            tb.className = "error";
+            tb.innerHTML = "❌ " + kq.thongBao;
+        }
+    }catch(err){
+        tb.className = "error";
+        tb.innerHTML = "Lỗi kết nối hệ thống";
+    }
 }
 
 async function taiDanhSach(){
+    const vongGac = document.getElementById("locVongGac").value;
 
-try{
+    try{
+        const url = API_URL + "?action=logs&post=" + encodeURIComponent(vongGac);
+        const res = await fetch(url);
+        const data = await res.json();
 
-const res =
-await fetch(
-API_URL+"?action=logs"
-);
+        if(!data.ok){
+            document.getElementById("ds").innerHTML =
+                `<tr><td colspan="7">${data.thongBao || "Không tải được dữ liệu"}</td></tr>`;
+            return;
+        }
 
-const data =
-await res.json();
+        const ds = data.logs || [];
 
-const ds =
-data.logs || [];
+        document.getElementById("tongLuot").innerHTML = ds.length;
+        document.getElementById("tongDat").innerHTML =
+            ds.filter(x => x.status === "Chấp hành nghiêm").length;
+        document.getElementById("tongCanhBao").innerHTML =
+            ds.filter(x => x.status !== "Chấp hành nghiêm").length;
 
-document.getElementById("tongLuot")
-.innerHTML =
-ds.length;
+        let html = "";
+        ds.forEach(x => {
+            html += `
+            <tr>
+                <td>${x.inspectionTime || ""}</td>
+                <td>${x.post || ""}</td>
+                <td>${x.inspector || ""}</td>
+                <td>${x.position || ""}</td>
+                <td>${x.unit || ""}</td>
+                <td>${x.status || ""}</td>
+                <td>${x.note || ""}</td>
+            </tr>
+            `;
+        });
 
-document.getElementById("tongDat")
-.innerHTML =
-ds.filter(x=>
-x.status==="Đạt yêu cầu"
-).length;
-
-document.getElementById("tongCanhBao")
-.innerHTML =
-ds.filter(x=>
-x.status!=="Đạt yêu cầu"
-).length;
-
-let html="";
-
-ds.forEach(x=>{
-
-html+=`
-
-<tr>
-
-<td>${x.id}</td>
-
-<td>${x.time}</td>
-
-<td>${x.post}</td>
-
-<td>${x.inspector}</td>
-
-<td>${x.status}</td>
-
-</tr>
-
-`;
-
-});
-
-document.getElementById("ds")
-.innerHTML =
-html;
-
+        document.getElementById("ds").innerHTML = html;
+    }catch(err){
+        console.log(err);
+    }
 }
-catch(err){
-
-console.log(err);
-
-}
-
-}
-
 </script>
 
 </body>
