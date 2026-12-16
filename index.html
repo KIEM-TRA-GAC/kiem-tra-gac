@@ -158,7 +158,7 @@ onclick="moTab('dangky',this)">
 
 <button class="tab-btn"
 onclick="moTab('truyvet',this)">
-Truy vết
+Theo dõi
 </button>
 
 </div>
@@ -173,20 +173,22 @@ Truy vết
 
 <input id="inspectionTime" readonly>
 
-<label>Mã xác thực</label>
+<label>Thời gian kiểm tra</label>
+<input id="inspectionTime" readonly>
 
+<label>Vọng gác</label>
+<input id="post" readonly>
+
+<label>Mã xác thực</label>
 <input id="token" readonly>
 
 <label>Người kiểm tra</label>
-
 <input id="inspector">
 
 <label>Chức vụ</label>
-
 <input id="position">
 
 <label>Đơn vị</label>
-
 <input id="unit">
 
 <label>Kết quả</label>
@@ -195,9 +197,10 @@ Truy vết
 
 <option>Chấp hành nghiêm</option>
 <option>Có nhắc nhở</option>
-<option>Vi phạm</option>
+<option>Bất thường</option>
 
 </select>
+
 <label>Nhận xét</label>
 
 <input id="note">
@@ -216,6 +219,36 @@ XÁC NHẬN
 <!-- TRUY VẾT -->
 
 <div id="truyvet"
+<label>Chọn vọng gác</label>
+
+<select id="locVongGac">
+
+<option value="ALL">
+Tất cả
+</option>
+
+<option value="SO_CHI_HUY">
+Sở chỉ huy
+</option>
+
+<option value="KHU_KY_THUAT">
+Khu kỹ thuật
+</option>
+
+<option value="CONG_PHU">
+Cổng phụ
+</option>
+
+<option value="TIEU_DOAN_1">
+Tiểu đoàn 1
+</option>
+
+<option value="TIEU_DOAN_2">
+Tiểu đoàn 2
+</option>
+
+</select>
+
 class="card"
 style="display:none">
 
@@ -273,11 +306,13 @@ TẢI LẠI DỮ LIỆU
 
 <tr>
 
-<th>Mã ghi</th>
-<th>Thời gian</th>
+<th>Thời gian kiểm tra</th>
 <th>Vọng gác</th>
 <th>Người kiểm tra</th>
-<th>Trạng thái</th>
+<th>Chức vụ</th>
+<th>Đơn vị</th>
+<th>Kết quả</th>
+<th>Nhận xét</th>
 
 </tr>
 
@@ -313,17 +348,10 @@ function capNhatThoiGianKiemTra(){
 
     const now = new Date();
 
-    const tg =
-        now.toLocaleString("vi-VN");
-
-    const oThoiGian =
-        document.getElementById("inspectionTime");
-
-    if(oThoiGian){
-
-        oThoiGian.value = tg;
-
-    }
+    document.getElementById(
+        "inspectionTime"
+    ).value =
+    now.toLocaleString("vi-VN");
 
 }
 
@@ -359,11 +387,20 @@ params.get("token");
 
 if(token){
 
-document.getElementById("token").value =
-token;
+    document.getElementById("token").value =
+    token;
+
+    const tach =
+    token.split("-");
+
+    if(tach.length > 0){
+
+        document.getElementById("post").value =
+        tach[0];
+
+    }
 
 }
-
 async function luuDuLieu(){
 
 const data = {
@@ -373,6 +410,9 @@ document.getElementById("token").value,
 
 inspectionTime:
 document.getElementById("inspectionTime").value,
+
+post:
+document.getElementById("post").value,
 
 inspector:
 document.getElementById("inspector").value,
@@ -390,7 +430,6 @@ note:
 document.getElementById("note").value
 
 };
-
 const tb =
 document.getElementById("thongBao");
 
