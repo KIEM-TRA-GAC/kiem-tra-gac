@@ -169,6 +169,10 @@ Truy vết
 
 <h3>Đăng ký kiểm tra</h3>
 
+<label>Thời gian kiểm tra</label>
+
+<input id="inspectionTime" readonly>
+
 <label>Mã xác thực</label>
 
 <input id="token" readonly>
@@ -177,17 +181,24 @@ Truy vết
 
 <input id="inspector">
 
-<label>Trạng thái</label>
+<label>Chức vụ</label>
+
+<input id="position">
+
+<label>Đơn vị</label>
+
+<input id="unit">
+
+<label>Kết quả</label>
 
 <select id="status">
 
-<option>Đạt yêu cầu</option>
+<option>Chấp hành nghiêm</option>
 <option>Có nhắc nhở</option>
-<option>Bất thường</option>
+<option>Vi phạm</option>
 
 </select>
-
-<label>Ghi chú</label>
+<label>Nhận xét</label>
 
 <input id="note">
 
@@ -298,6 +309,26 @@ setInterval(capNhatDongHo,1000);
 
 capNhatDongHo();
 
+function capNhatThoiGianKiemTra(){
+
+    const now = new Date();
+
+    const tg =
+        now.toLocaleString("vi-VN");
+
+    const oThoiGian =
+        document.getElementById("inspectionTime");
+
+    if(oThoiGian){
+
+        oThoiGian.value = tg;
+
+    }
+
+}
+
+capNhatThoiGianKiemTra();
+
 function moTab(id,btn){
 
 document.querySelectorAll(".tab-btn")
@@ -338,24 +369,25 @@ async function luuDuLieu(){
 const data = {
 
 token:
-document
-.getElementById("token")
-.value,
+document.getElementById("token").value,
+
+inspectionTime:
+document.getElementById("inspectionTime").value,
 
 inspector:
-document
-.getElementById("inspector")
-.value,
+document.getElementById("inspector").value,
+
+position:
+document.getElementById("position").value,
+
+unit:
+document.getElementById("unit").value,
 
 status:
-document
-.getElementById("status")
-.value,
+document.getElementById("status").value,
 
 note:
-document
-.getElementById("note")
-.value
+document.getElementById("note").value
 
 };
 
