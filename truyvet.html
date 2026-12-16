@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>TRUY VẾT KIỂM TRA GÁC</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#f1f5f9;
+}
+
+header{
+    background:#0f5132;
+    color:white;
+    padding:15px;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+    padding:15px;
+}
+
+.card{
+    background:white;
+    border-radius:10px;
+    padding:15px;
+    margin-bottom:15px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+
+.row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.stat{
+    flex:1;
+    min-width:180px;
+    background:#f8fafc;
+    border:1px solid #cbd5e1;
+    padding:15px;
+    border-radius:8px;
+}
+
+.stat-number{
+    font-size:24px;
+    font-weight:bold;
+    color:#0f5132;
+}
+
+input,select{
+    padding:10px;
+    border:1px solid #cbd5e1;
+    border-radius:6px;
+    width:100%;
+}
+
+button{
+    padding:10px 15px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    background:#0f5132;
+    color:white;
+    font-size:14px;
+}
+
+.table-wrap{
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+}
+
+th{
+    background:#e2e8f0;
+}
+
+th,td{
+    border:1px solid #cbd5e1;
+    padding:8px;
+    text-align:left;
+}
+
+code{
+    font-size:11px;
+}
+
+</style>
+
+</head>
+<body>
+
+<header>
+
+<h2>TRUY VẾT KẾT QUẢ KIỂM TRA GÁC</h2>
+
+<div id="gioHienTai"></div>
+
+</header>
+
+<div class="container">
+
+<div class="card">
+
+<div class="row">
+
+<div class="stat">
+<div>Tổng số lượt kiểm tra</div>
+<div class="stat-number" id="tongLuot">0</div>
+</div>
+
+<div class="stat">
+<div>Đạt yêu cầu</div>
+<div class="stat-number" id="tongDat">0</div>
+</div>
+
+<div class="stat">
+<div>Có nhắc nhở / Bất thường</div>
+<div class="stat-number" id="tongCanhBao">0</div>
+</div>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<div class="row">
+
+<div style="flex:1;min-width:200px;">
+<label>Vọng gác</label>
+<select id="locVongGac">
+
+<option value="ALL">Tất cả</option>
+<option value="VG01">VG01</option>
+<option value="VG02">VG02</option>
+<option value="VG03">VG03</option>
+
+</select>
+</div>
+
+<div style="flex:2;min-width:250px;">
+<label>Tìm kiếm</label>
+<input id="timKiem"
+placeholder="Người kiểm tra, ghi chú, mã ghi..." />
+</div>
+
+<div>
+<label>&nbsp;</label>
+<br>
+<button id="btnTaiLai">
+Tải lại dữ liệu
+</button>
+</div>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<div class="table-wrap">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Mã ghi</th>
+<th>Thời gian</th>
+<th>Vọng gác</th>
+<th>Mã QR</th>
+<th>Người kiểm tra</th>
+<th>Trạng thái</th>
+<th>Ghi chú</th>
+<th>Mã băm</th>
+
+</tr>
+
+</thead>
+
+<tbody id="bangDuLieu">
+
+<tr>
+<td colspan="8">
+Đang tải dữ liệu...
+</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+/* THAY BẰNG URL APPS SCRIPT */
+
+const URL_API =
+"https://script.google.com/macros/s/THAY_URL_CUA_BAN/exec?action=logs";
+
+let danhSach = [];
+
+function capNhatDongHo(){
+
+document.getElementById("gioHienTai").innerHTML =
+new Date().toLocaleString("vi-VN");
+
+}
+
+setInterval(capNhatDongHo,1000);
+capNhatDongHo();
+
+async function taiDuLieu(){
+
+try{
+
+const res = await fetch(URL_API);
+
+const data = await res.json();
+
+danhSach = data.logs || [];
+
+hienThiDuLieu();
+
+}catch(error){
+
+document.getElementById("bangDuLieu").innerHTML =
+
+`<tr>
+<td colspan="8">
+Không tải được dữ liệu
+</td>
+</tr>`;
+
+}
+
+}
+
+function hienThiDuLieu(){
+
+const vg =
+document.getElementById("locVongGac").value;
+
+const tuKhoa =
+document.getElementById("timKiem").value.toLowerCase();
+
+const ds = danhSach.filter(item=>{
+
+let dk1 =
+(vg==="ALL") ||
+(item.post===vg);
+
+let dk2 =
+JSON.stringify(item)
+.toLowerCase()
+.includes(tuKhoa);
+
+return dk1 && dk2;
+
+});
+
+document.getElementById("tongLuot").innerHTML =
+danhSach.length;
+
+document.getElementById("tongDat").innerHTML =
+danhSach.filter(x=>x.status==="Đạt yêu cầu").length;
+
+document.getElementById("tongCanhBao").innerHTML =
+danhSach.filter(x=>x.status!=="Đạt yêu cầu").length;
+
+let html="";
+
+if(ds.length===0){
+
+html=
+`<tr>
+<td colspan="8">
+Không có dữ liệu
+</td>
+</tr>`;
+
+}
+else{
+
+ds.forEach(item=>{
+
+html += `
+
+<tr>
+
+<td>${item.id}</td>
+
+<td>${item.time}</td>
+
+<td>${item.post}</td>
+
+<td>${item.token}</td>
+
+<td>${item.inspector}</td>
+
+<td>${item.status}</td>
+
+<td>${item.note || ""}</td>
+
+<td>
+<code>
+${item.hash}
+</code>
+</td>
+
+</tr>
+
+`;
+
+});
+
+}
+
+document.getElementById("bangDuLieu").innerHTML =
+html;
+
+}
+
+document
+.getElementById("locVongGac")
+.addEventListener("change",hienThiDuLieu);
+
+document
+.getElementById("timKiem")
+.addEventListener("input",hienThiDuLieu);
+
+document
+.getElementById("btnTaiLai")
+.addEventListener("click",taiDuLieu);
+
+taiDuLieu();
+
+</script>
+
+</body>
+</html>
