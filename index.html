@@ -250,11 +250,10 @@ const API_URL =
 "https://script.google.com/macros/s/AKfycby9ERJQXKfBmKwaU9YxOWimc-1P5g5Yi1UGLEoy_i30cJuLLCoAb1Mk75msbPUyQS3Fzw/exec";
 
 const QR_EXPIRE_MS = 3 * 60 * 1000;      // Hiệu lực QR: 3 phút
-const RTC_OFFSET_MS = 23 * 1000;     // Bù RTC chậm 23 giây (đổi về 0 nếu mạch đã tự bù)
+const RTC_OFFSET_MS = 0;                 // ESP32 đã bù 23s rồi -> để 0 để không cộng 2 lần
 const CLOCK_ALLOWANCE_MS = 5 * 60 * 1000;
 
 let qrTimestamp = null;
-let isUptimeToken = false;
 let daHetHan = false;
 let daSuDung = false;
 
@@ -300,9 +299,6 @@ if(token){
             qrTimestamp = rawTs + RTC_OFFSET_MS;
         }else if(Number.isFinite(rawTs) && rawTs >= 1e9){
             qrTimestamp = (rawTs * 1000) + RTC_OFFSET_MS;
-        }else if(Number.isFinite(rawTs) && rawTs > 0){
-            isUptimeToken = true;
-            qrTimestamp = null;
         }
     }
 }
@@ -322,19 +318,7 @@ function moNut(text){
 function kiemTraHieuLucQR(){
     if(daSuDung) return;
 
-    if(!token){
-        daHetHan = true;
-        khoaNut("KHÔNG HỢP LỆ");
-        return;
-    }
-
-    if(isUptimeToken){
-        daHetHan = false;
-        moNut("XÁC NHẬN");
-        return;
-    }
-
-    if(!qrTimestamp || Number.isNaN(qrTimestamp)){
+    if(!token || !qrTimestamp || Number.isNaN(qrTimestamp)){
         daHetHan = true;
         khoaNut("KHÔNG HỢP LỆ");
         return;
