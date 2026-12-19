@@ -135,9 +135,7 @@ th{
 }
 
 .qr-status{
-    font-weight:bold;
-    margin:-4px 0 12px 0;
-    font-size:14px;
+    display:none;
 }
 </style>
 </head>
@@ -167,7 +165,7 @@ th{
 
         <label>Mã xác thực</label>
         <input id="token" readonly>
-        <div id="trangThaiQR" class="qr-status"></div>
+        <div id="trangThaiQR" class="qr-status" aria-hidden="true"></div>
 
         <label>Người kiểm tra</label>
         <input id="inspector" placeholder="Nhập họ và tên">
@@ -251,7 +249,7 @@ th{
 const API_URL =
 "https://script.google.com/macros/s/AKfycby9ERJQXKfBmKwaU9YxOWimc-1P5g5Yi1UGLEoy_i30cJuLLCoAb1Mk75msbPUyQS3Fzw/exec";
 
-const QR_EXPIRE_MS = 90 * 1000;      // 60s chu kỳ + 30s đệm = 90s
+const QR_EXPIRE_MS = 3 * 60 * 1000;      // Hiệu lực QR: 3 phút
 const RTC_OFFSET_MS = 23 * 1000;     // Bù RTC chậm 23 giây (đổi về 0 nếu mạch đã tự bù)
 const CLOCK_ALLOWANCE_MS = 5 * 60 * 1000;
 
@@ -261,7 +259,6 @@ let daHetHan = false;
 let daSuDung = false;
 
 const btnSave = document.getElementById("btnSave");
-const trangThaiQR = document.getElementById("trangThaiQR");
 
 function capNhatDongHo(){
     document.getElementById("dongHo").innerHTML =
@@ -304,7 +301,6 @@ if(token){
         }else if(Number.isFinite(rawTs) && rawTs >= 1e9){
             qrTimestamp = (rawTs * 1000) + RTC_OFFSET_MS;
         }else if(Number.isFinite(rawTs) && rawTs > 0){
-            // Token dạng uptime (ví dụ 29961589) -> để máy chủ kiểm tra hiệu lực & dùng 1 lần
             isUptimeToken = true;
             qrTimestamp = null;
         }
@@ -328,24 +324,18 @@ function kiemTraHieuLucQR(){
 
     if(!token){
         daHetHan = true;
-        trangThaiQR.innerHTML = "❌ Mã QR không hợp lệ hoặc thiếu tham số.";
-        trangThaiQR.style.color = "#991b1b";
         khoaNut("KHÔNG HỢP LỆ");
         return;
     }
 
     if(isUptimeToken){
         daHetHan = false;
-        trangThaiQR.innerHTML = "ℹ️ Mã QR đổi mỗi 60s (hiệu lực 90s, dùng 1 lần) — kiểm tra khi xác nhận.";
-        trangThaiQR.style.color = "#0f5132";
         moNut("XÁC NHẬN");
         return;
     }
 
     if(!qrTimestamp || Number.isNaN(qrTimestamp)){
         daHetHan = true;
-        trangThaiQR.innerHTML = "❌ Mã QR không hợp lệ hoặc thiếu tham số.";
-        trangThaiQR.style.color = "#991b1b";
         khoaNut("KHÔNG HỢP LỆ");
         return;
     }
@@ -353,26 +343,16 @@ function kiemTraHieuLucQR(){
     const now = Date.now();
     if(qrTimestamp - now > CLOCK_ALLOWANCE_MS){
         daHetHan = true;
-        trangThaiQR.innerHTML = "⚠️ Lệch đồng hồ thiết bị quá lớn.";
-        trangThaiQR.style.color = "#b45309";
         khoaNut("LỆCH ĐỒNG HỒ");
         return;
     }
 
     const conLaiMs = (qrTimestamp + QR_EXPIRE_MS) - now;
-    const conLaiGiay = Math.floor(conLaiMs / 1000);
-
-    if(conLaiGiay <= 0){
+    if(conLaiMs <= 0){
         daHetHan = true;
-        trangThaiQR.innerHTML = "⛔ Mã QR đã hết hạn (quá 90 giây). Vui lòng quét mã mới tại vọng gác.";
-        trangThaiQR.style.color = "#991b1b";
         khoaNut("QR ĐÃ HẾT HẠN");
     }else{
         daHetHan = false;
-        const phut = Math.floor(conLaiGiay / 60);
-        const giay = conLaiGiay % 60;
-        trangThaiQR.innerHTML = `⏳ Mã QR còn hiệu lực: ${phut}:${String(giay).padStart(2, "0")}`;
-        trangThaiQR.style.color = conLaiGiay <= 30 ? "#b45309" : "#166534";
         moNut("XÁC NHẬN");
     }
 }
@@ -424,8 +404,6 @@ async function luuDuLieu(){
             daSuDung = true;
             tb.className = "success";
             tb.innerHTML = "✅ Đã lưu thành công. Mã ghi: " + kq.id;
-            trangThaiQR.innerHTML = "🔒 Mã QR đã được đăng ký (chỉ dùng 1 lần).";
-            trangThaiQR.style.color = "#166534";
             khoaNut("ĐÃ XÁC NHẬN");
 
             document.getElementById("inspector").value = "";
