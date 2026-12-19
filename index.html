@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>HỆ THỐNG KIỂM TRA GÁC</title>
 
 <style>
@@ -77,6 +76,7 @@ button{
     background:#0f5132;
     color:white;
     font-size:16px;
+    font-weight:bold;
 }
 
 .success{
@@ -133,6 +133,12 @@ th{
     font-weight:bold;
     color:#0f5132;
 }
+
+.qr-status{
+    font-weight:bold;
+    margin:-4px 0 12px 0;
+    font-size:14px;
+}
 </style>
 </head>
 <body>
@@ -146,7 +152,7 @@ th{
 
     <div class="tabs">
         <button class="tab-btn active" onclick="moTab('dangky',this)">Đăng ký</button>
-        <button class="tab-btn" onclick="moTab('truyvet',this)">Theo dõi</button>
+        <button class="tab-btn" onclick="moTab('theodoi',this)">Theo dõi</button>
     </div>
 
     <!-- ĐĂNG KÝ -->
@@ -161,33 +167,34 @@ th{
 
         <label>Mã xác thực</label>
         <input id="token" readonly>
+        <div id="trangThaiQR" class="qr-status"></div>
 
         <label>Người kiểm tra</label>
-        <input id="inspector">
+        <input id="inspector" placeholder="Nhập họ và tên">
 
         <label>Chức vụ</label>
-        <input id="position">
+        <input id="position" placeholder="Nhập chức vụ">
 
         <label>Đơn vị</label>
-        <input id="unit">
+        <input id="unit" placeholder="Nhập đơn vị">
 
         <label>Kết quả</label>
         <select id="status">
             <option value="Chấp hành nghiêm">Chấp hành nghiêm</option>
             <option value="Có nhắc nhở">Có nhắc nhở</option>
-            <option value="Bất thường">Bất thường</option>
+            <option value="Vi phạm">Vi phạm</option>
         </select>
 
         <label>Nhận xét</label>
-        <input id="note">
+        <input id="note" placeholder="Ghi chú (nếu có)">
 
-        <button class="btn-save" onclick="luuDuLieu()">XÁC NHẬN</button>
+        <button id="btnSave" class="btn-save" onclick="luuDuLieu()">XÁC NHẬN</button>
 
         <div id="thongBao"></div>
     </div>
 
-    <!-- TRUY VẾT / THEO DÕI -->
-    <div id="truyvet" class="card" style="display:none">
+    <!-- THEO DÕI -->
+    <div id="theodoi" class="card" style="display:none">
         <label>Chọn vọng gác</label>
         <select id="locVongGac" onchange="taiDanhSach()">
             <option value="ALL">Tất cả</option>
@@ -242,7 +249,14 @@ th{
 <script>
 const API_URL =
 "https://script.google.com/macros/s/AKfycby9ERJQXKfBmKwaU9YxOWimc-1P5g5Yi1UGLEoy_i30cJuLLCoAb1Mk75msbPUyQS3Fzw/exec";
-	
+
+const QR_EXPIRE_MS = 2 * 60 * 1000; // 2 phút
+let qrTimestamp = null;
+let daHetHan = false;
+let daSuDung = false;
+
+const btnSave = document.getElementById("btnSave");
+const trangThaiQR = document.getElementById("trangThaiQR");
 
 function capNhatDongHo(){
     document.getElementById("dongHo").innerHTML =
@@ -252,9 +266,8 @@ setInterval(capNhatDongHo, 1000);
 capNhatDongHo();
 
 function capNhatThoiGianKiemTra(){
-    const now = new Date();
     document.getElementById("inspectionTime").value =
-        now.toLocaleString("vi-VN");
+        new Date().toLocaleString("vi-VN");
 }
 capNhatThoiGianKiemTra();
 
@@ -264,38 +277,100 @@ function moTab(id, btn){
     btn.classList.add("active");
 
     document.getElementById("dangky").style.display = "none";
-    document.getElementById("truyvet").style.display = "none";
+    document.getElementById("theodoi").style.display = "none";
     document.getElementById(id).style.display = "block";
 
-    if(id === "truyvet"){
+    if(id === "theodoi"){
         taiDanhSach();
     }
 }
 
 const params = new URLSearchParams(location.search);
-const token = params.get("token");
+const token = (params.get("token") || "").trim();
 
 if(token){
     document.getElementById("token").value = token;
     const tach = token.split("-");
-    if(tach.length > 0){
+    if(tach.length >= 3){
         document.getElementById("post").value = tach[0].trim();
+        qrTimestamp = Number(tach[1]);
     }
 }
 
+function khoaNut(text){
+    btnSave.disabled = true;
+    btnSave.style.opacity = "0.55";
+    if(text) btnSave.innerHTML = text;
+}
+
+function moNut(text){
+    btnSave.disabled = false;
+    btnSave.style.opacity = "1";
+    if(text) btnSave.innerHTML = text;
+}
+
+function kiemTraHieuLucQR(){
+    if(daSuDung) return;
+
+    if(!token || !qrTimestamp || Number.isNaN(qrTimestamp)){
+        daHetHan = true;
+        trangThaiQR.innerHTML = "❌ Mã QR không hợp lệ hoặc thiếu tham số.";
+        trangThaiQR.style.color = "#991b1b";
+        khoaNut("KHÔNG HỢP LỆ");
+        return;
+    }
+
+    const conLaiMs = (qrTimestamp + QR_EXPIRE_MS) - Date.now();
+    const conLaiGiay = Math.floor(conLaiMs / 1000);
+
+    if(conLaiGiay <= 0){
+        daHetHan = true;
+        trangThaiQR.innerHTML = "⛔ Mã QR đã hết hạn (quá 2 phút). Vui lòng quét mã mới tại vọng gác.";
+        trangThaiQR.style.color = "#991b1b";
+        khoaNut("QR ĐÃ HẾT HẠN");
+    }else{
+        daHetHan = false;
+        const phut = Math.floor(conLaiGiay / 60);
+        const giay = conLaiGiay % 60;
+        trangThaiQR.innerHTML = `⏳ Mã QR còn hiệu lực: ${phut}:${String(giay).padStart(2, "0")}`;
+        trangThaiQR.style.color = conLaiGiay <= 30 ? "#b45309" : "#166534";
+    }
+}
+setInterval(kiemTraHieuLucQR, 1000);
+kiemTraHieuLucQR();
+
 async function luuDuLieu(){
+    const tb = document.getElementById("thongBao");
+
+    if(daSuDung){
+        tb.className = "error";
+        tb.innerHTML = "❌ Mã QR này đã được sử dụng.";
+        return;
+    }
+    if(daHetHan || !token){
+        tb.className = "error";
+        tb.innerHTML = "❌ Mã QR đã hết hạn hoặc không hợp lệ.";
+        return;
+    }
+
     const data = {
         token: document.getElementById("token").value,
         inspectionTime: document.getElementById("inspectionTime").value,
         post: document.getElementById("post").value,
-        inspector: document.getElementById("inspector").value,
-        position: document.getElementById("position").value,
-        unit: document.getElementById("unit").value,
+        inspector: document.getElementById("inspector").value.trim(),
+        position: document.getElementById("position").value.trim(),
+        unit: document.getElementById("unit").value.trim(),
         status: document.getElementById("status").value,
-        note: document.getElementById("note").value
+        note: document.getElementById("note").value.trim()
     };
 
-    const tb = document.getElementById("thongBao");
+    if(!data.inspector || !data.position || !data.unit){
+        tb.className = "error";
+        tb.innerHTML = "⚠️ Vui lòng nhập đầy đủ Người kiểm tra, Chức vụ và Đơn vị.";
+        return;
+    }
+
+    khoaNut("ĐANG GỬI...");
 
     try{
         const res = await fetch(API_URL, {
@@ -306,8 +381,13 @@ async function luuDuLieu(){
         const kq = await res.json();
 
         if(kq.ok){
+            daSuDung = true;
             tb.className = "success";
             tb.innerHTML = "✅ Đã lưu thành công. Mã ghi: " + kq.id;
+            trangThaiQR.innerHTML = "🔒 Mã QR đã được đăng ký (chỉ dùng 1 lần).";
+            trangThaiQR.style.color = "#166534";
+            khoaNut("ĐÃ XÁC NHẬN");
+
             document.getElementById("inspector").value = "";
             document.getElementById("position").value = "";
             document.getElementById("unit").value = "";
@@ -315,12 +395,27 @@ async function luuDuLieu(){
             capNhatThoiGianKiemTra();
         }else{
             tb.className = "error";
-            tb.innerHTML = "❌ " + kq.thongBao;
+            tb.innerHTML = "❌ " + (kq.thongBao || "Lưu thất bại");
+            if((kq.thongBao || "").includes("đã được sử dụng")){
+                daSuDung = true;
+                khoaNut("QR ĐÃ SỬ DỤNG");
+            }else if(!daHetHan){
+                moNut("XÁC NHẬN");
+            }
         }
     }catch(err){
         tb.className = "error";
         tb.innerHTML = "Lỗi kết nối hệ thống";
+        if(!daHetHan && !daSuDung) moNut("XÁC NHẬN");
     }
+}
+
+function escapeHtml(s){
+    return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
 }
 
 async function taiDanhSach(){
@@ -333,7 +428,7 @@ async function taiDanhSach(){
 
         if(!data.ok){
             document.getElementById("ds").innerHTML =
-                `<tr><td colspan="7">${data.thongBao || "Không tải được dữ liệu"}</td></tr>`;
+                `<tr><td colspan="7">${escapeHtml(data.thongBao || "Không tải được dữ liệu")}</td></tr>`;
             return;
         }
 
@@ -345,20 +440,17 @@ async function taiDanhSach(){
         document.getElementById("tongCanhBao").innerHTML =
             ds.filter(x => x.status !== "Chấp hành nghiêm").length;
 
-        let html = "";
-        ds.forEach(x => {
-            html += `
+        const html = ds.map(x => `
             <tr>
-                <td>${x.inspectionTime || ""}</td>
-                <td>${x.post || ""}</td>
-                <td>${x.inspector || ""}</td>
-                <td>${x.position || ""}</td>
-                <td>${x.unit || ""}</td>
-                <td>${x.status || ""}</td>
-                <td>${x.note || ""}</td>
+                <td>${escapeHtml(x.inspectionTime)}</td>
+                <td>${escapeHtml(x.post)}</td>
+                <td>${escapeHtml(x.inspector)}</td>
+                <td>${escapeHtml(x.position)}</td>
+                <td>${escapeHtml(x.unit)}</td>
+                <td>${escapeHtml(x.status)}</td>
+                <td>${escapeHtml(x.note)}</td>
             </tr>
-            `;
-        });
+        `).join("");
 
         document.getElementById("ds").innerHTML = html;
     }catch(err){
